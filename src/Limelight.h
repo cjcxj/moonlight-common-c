@@ -853,6 +853,10 @@ typedef void(*ConnListenerHostSessionState)(uint8_t state);
 // function is not thread-safe. Pass NULL to unregister before the next connection.
 void LiSetHostSessionStateCallback(ConnListenerHostSessionState callback);
 
+// Register before connecting. Mode is 0 (absolute) or 1 (relative); this is not cursor visibility.
+typedef void(*ConnListenerMouseModeHint)(uint8_t mode, uint8_t reason);
+void LiSetMouseModeHintCallback(ConnListenerMouseModeHint callback);
+
 // ServerCodecModeSupport values
 #define SCM_H264            0x00000001
 #define SCM_HEVC            0x00000100
@@ -1491,6 +1495,7 @@ void LiRequestIdrFrame(void);
 #define LI_FF_REMOTE_TEXT_CONTEXT     0x200 // Host can send InputPane/UIA text context updates
 #define LI_FF_DYNAMIC_SDR_WHITE      0x100 // Host accepts runtime client SDR reference white updates
 #define LI_FF_HOST_SESSION_STATE      0x800 // Host can report its session lock state
+#define LI_FF_MOUSE_MODE_HINT       0x10000 // Host offers mouse input mode hints (0x550F)
 #define LI_FF_ENDPOINT_AUTO_REFRESH  0x8000 // Authenticated UDP endpoint migration v1
 #define LI_FF_BITRATE_CALLBACK       0x4000 // Reserved: host pushes runtime bitrate updates on 0x5506
 // True only for a live session with explicit encrypted-RTSP confirmation.

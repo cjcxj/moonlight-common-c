@@ -324,6 +324,10 @@ if (BUILD_TESTING)
   endif()
   add_test(NAME ds5-haptics-state-golden-tests COMMAND ds5-haptics-state-golden-tests)
 
+  add_executable(mouse-mode-hint-tests tests/MouseModeHintTest.c)
+  target_include_directories(mouse-mode-hint-tests PRIVATE src)
+  add_test(NAME mouse-mode-hint-tests COMMAND mouse-mode-hint-tests)
+
   add_executable(ds5-haptics-ir-protocol-golden-tests
     tests/Ds5HapticsIrStreamGoldenTest.c
     src/Ds5HapticsIrStream.c

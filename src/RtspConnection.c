@@ -3,6 +3,7 @@
 #include "Ds5ControlExtension.h"
 #include "Rtsp.h"
 #include "RtpCcfb.h"
+#include "MouseModeHint.h"
 
 /* MAT playback confirmation is security/format critical: duplicates fail even
  * if they repeat the same value. Header names are ASCII case-insensitive. */
@@ -1175,6 +1176,7 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
     MicPortNumber = 0;
     encryptedRtspEnabled = serverInfo->rtspSessionUrl && strstr(serverInfo->rtspSessionUrl, "rtspenc://");
     EndpointRefreshRequested = false;
+    MouseModeHintRequested = false;
     Ds5ExtensionMask = 0;
     LiSetEndpointAutoRefreshEnabled(false);
     encryptionCtx = PltCreateCryptoContext();
@@ -1448,6 +1450,8 @@ int performRtspHandshake(PSERVER_INFORMATION serverInfo) {
         if (!parseSdpAttributeToUInt(response.payload, "x-ss-general.featureFlags", &SunshineFeatureFlags)) {
             SunshineFeatureFlags = 0;
         }
+        MouseModeHintRequested = IS_SUNSHINE() && APP_VERSION_AT_LEAST(7, 1, 431) && MouseModeHintCallback &&
+            (SunshineFeatureFlags & LI_FF_MOUSE_MODE_HINT) && mouseModeHintOffered(response.payload);
         {
             uint32_t refreshVersion = 0;
             EndpointRefreshRequested = encryptedRtspEnabled &&

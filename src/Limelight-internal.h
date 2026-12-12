@@ -124,6 +124,9 @@ extern uint32_t EncryptionFeaturesEnabled;
 #define ML_FF_HOST_SESSION_STATE 0x100 // Client accepts host session lock state updates (0x550E)
 extern ConnListenerDs5HapticsState Ds5HapticsStateCallback;
 extern ConnListenerHostSessionState HostSessionStateCallback;
+#define ML_FF_MOUSE_MODE_HINT 0x10000
+extern bool MouseModeHintRequested;
+extern ConnListenerMouseModeHint MouseModeHintCallback;
 #define ML_FF_ENDPOINT_AUTO_REFRESH 0x8000 // Client requests authenticated endpoint migration v1
 #define ML_FF_BITRATE_CALLBACK 0x4000 // Reserved: client accepts host runtime bitrate updates on 0x5506 (not offered yet)
 extern bool EndpointRefreshRequested;

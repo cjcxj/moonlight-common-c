@@ -40,6 +40,7 @@ next unused high bit before implementation and add it to this table.
 | --- | ---: | --- |
 | `ML_FF_ENDPOINT_AUTO_REFRESH` | `0x8000` | Tells the host that the client supports authenticated UDP endpoint migration v1. Activation also requires encrypted RTSP and `x-ml-general.endpointAutoRefreshVersion:1`. |
 | `ML_FF_BITRATE_CALLBACK` | `0x4000` | Tells the host that the client accepts host-to-client runtime bitrate updates on opcode `0x5506` (subtype `2`, see below). It is set only for a host that advertises `LI_FF_BITRATE_CALLBACK`. Reserved: `common-c` does not offer it yet. |
+| `ML_FF_MOUSE_MODE_HINT` | `0x10000` | Client accepts mouse input mode hints on the encrypted v2 control stream. Requires the host bit and version 1; echo `x-ml-general.mouseModeHintVersion:1` in ANNOUNCE. |
 
 ## Host feature flags
 
@@ -78,6 +79,7 @@ next unused high bit before implementation and add it to this table.
 | --- | ---: | --- |
 | `LI_FF_ENDPOINT_AUTO_REFRESH` | `0x8000` | Advertises authenticated UDP endpoint migration v1. The host enables it only after the client requests version 1 over encrypted RTSP. |
 | `LI_FF_BITRATE_CALLBACK` | `0x4000` | Advertises host-to-client runtime bitrate updates on opcode `0x5506` (subtype `2`). The host sends them only to a client that set `ML_FF_BITRATE_CALLBACK`. Reserved: `0x400` is not used for this because the unmerged `LI_FF_CONTROLLER_HAPTICS` already holds it. |
+| `LI_FF_MOUSE_MODE_HINT` | `0x10000` | Host offers mouse input mode hints and advertises `x-ss-general.mouseModeHintVersion:1` in DESCRIBE. |
 
 ## Assigned control opcodes
 
@@ -101,9 +103,10 @@ The values are separate from both feature-flag namespaces.
 | `0x550C` | Remote text context updates. |
 | `0x550D` | Absolute DualSense actuator state updates. |
 | `0x550E` | Host interactive session lock-state notifications. |
+| `0x550F` | Host to client, reliable encrypted control: four bytes `version=1, mode, reason, reserved=0`. Mode: 0 absolute, 1 relative. Reason: 0 desktop, 1 fullscreen fallback, 2 hidden cursor, 3 clipped/captured cursor. Send the current mode on connection and subsequent mode changes; ignore malformed or unnegotiated hints. |
 | `0x5510` | Client-to-host FEC aggregate summary (`SS_FEC_SUMMARY` in `Video.h`: three big-endian 32-bit words, sequence, data packets and missing data packets). |
 
-`0x550F` and `0x5511`–`0x5514` are not assigned. Do not use them without adding
+`0x5511`–`0x5514` are not assigned. Do not use them without adding
 a row here that documents the payload.
 
 ### Reserved opcodes: DualSense control extensions v1

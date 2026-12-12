@@ -1,4 +1,5 @@
 #include "Limelight-internal.h"
+#include "MouseModeHint.h"
 #include "Ds5ControlExtension.h"
 #include "RtpCcfb.h"
 #include <inttypes.h>
@@ -295,6 +296,10 @@ static PSDP_OPTION getAttributesList(char*urlSafeAddr) {
         }
         if (RemoteTextContextCallback != NULL) {
             moonlightFeatureFlags |= ML_FF_REMOTE_TEXT_CONTEXT;
+        }
+        if (MouseModeHintRequested) {
+            moonlightFeatureFlags |= ML_FF_MOUSE_MODE_HINT;
+            err |= addAttributeString(&optionHead, MOUSE_MODE_HINT_CLIENT_ATTRIBUTE, "1");
         }
         if (HostSessionStateCallback != NULL) {
             moonlightFeatureFlags |= ML_FF_HOST_SESSION_STATE;

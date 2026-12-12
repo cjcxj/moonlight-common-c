@@ -6,6 +6,7 @@
 #include "Ds5HapticsStateStream.h"
 #include "Ds5HapticsIrStream.h"
 #include "HostSessionStateStream.h"
+#include "MouseModeHint.h"
 #include "RemoteTextContextStream.h"
 #include "Ds5ControlExtension.h"
 
@@ -14,6 +15,12 @@
 
 ConnListenerDs5HapticsState Ds5HapticsStateCallback;
 ConnListenerHostSessionState HostSessionStateCallback;
+ConnListenerMouseModeHint MouseModeHintCallback;
+bool MouseModeHintRequested;
+
+void LiSetMouseModeHintCallback(ConnListenerMouseModeHint callback) {
+    MouseModeHintCallback = callback;
+}
 
 void LiSetDs5HapticsStateCallback(ConnListenerDs5HapticsState callback) {
     Ds5HapticsStateCallback = callback;
@@ -1855,6 +1862,13 @@ static void controlReceiveThreadFunc(void* context) {
                         (const uint8_t*)(ctlHdr + 1), packetLength - (int)sizeof(*ctlHdr),
                         &controller, &state)) {
                     Ds5HapticsStateCallback(controller, state);
+                }
+            }
+            else if (ctlHdr->type == MOUSE_MODE_HINT_OPCODE) {
+                const uint8_t* hint = (const uint8_t*)(ctlHdr + 1);
+                if (encryptedControlStream && MouseModeHintRequested && MouseModeHintCallback &&
+                        validMouseModeHint(hint, packetLength - (int)sizeof(*ctlHdr))) {
+                    MouseModeHintCallback(hint[1], hint[2]);
                 }
             }
             else if (ctlHdr->type == 0x550E) {
